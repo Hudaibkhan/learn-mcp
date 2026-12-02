@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker is deployed under this name: learn-mcp-step-01.<your-subdomain>.workers.dev
+  "name": "learn-mcp-step-01",
+  // Wrangler bundles src/index.ts with esbuild; TypeScript never emits files.
+  "main": "src/index.ts",
+  // Set to the day this step was created. From 2026-08-04 Node.js compatibility
+  // is on by default, so no compatibility_flags are needed.
+  "compatibility_date": "2026-12-02"
+}
