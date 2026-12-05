@@ -17,7 +17,7 @@ Date: 2026-12-01
 
 | Check | Passed? | What I read |
 | --- | --- | --- |
-| 1. Git and GitHub | Partly — the fork and the local clone are set up and reading diffs has been practised; the commit, tag `step-00-done` and push for Step 00 are still pending | Fork and local clone set up; diff reading practised. Commit, tag and push for Step 00 still pending. |
+| 1. Git and GitHub | Yes — the fork and the local clone are set up, reading diffs has been practised, and the commit, tag `step-00-done` and push are now done in GitHub Desktop | Fork and local clone set up; diff reading practised; commit, tag and push completed. |
 | 2. The terminal | Yes — the environment variable test was completed: the variable was available in the current terminal and absent in a new terminal | Not needed — test passed |
 | 3. Reading TypeScript | Yes — understood that Zod `.int()` rejects decimal quantities | Not needed — test passed |
 | 4. HTTP, JSON and APIs | Yes — correctly answered the 404 status, the Bearer authentication header, `await fetch()` and `res.ok` questions | Not needed — test passed |
@@ -27,5 +27,13 @@ Date: 2026-12-01
 
 ## Still outstanding before Step 01
 
-- Check 1: commit `step-00: readiness check`, create the tag `step-00-done` and push — in GitHub Desktop, by hand.
+- Check 1: DONE — `step-00: readiness check` committed, tagged `step-00-done` and pushed.
 - Check 7: take the official test in a Claude project, or record it here if it is completed later.
+
+## Reflection
+
+**Learned:** I now review the diff in GitHub Desktop before every push instead of pushing blindly from the command line — I see exactly what changed before the commit leaves my machine.
+
+**Hard:** Claude Desktop's free tier would not give a session access to my local folder, so I chose OpenCode as the alternative and kept working; the official Claude project test (check 7) is still outstanding, which I have recorded honestly above.
+
+**Next on my own:** Learn Zod in depth — book chapter 14, lessons 14.4 (Data models and schemas) and 14.5 (What a schema holds, and what it lets through), at agentfactory.panaversity.org.
