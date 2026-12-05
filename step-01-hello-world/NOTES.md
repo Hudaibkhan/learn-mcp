@@ -70,3 +70,11 @@ to tell me the current time in Asia/Karachi."
   → `hudaib`); waited for A records before final live tests.
 - **npm audit: 4 high-severity dev-only advisories** (`ws` via `miniflare`/`wrangler`,
   local dev server only — never bundled into the deployed Worker).
+
+## Reflection
+
+**Learned:** A remote MCP server must stay stateless: every request gets a fresh McpServer from the factory and the Worker keeps nothing in memory. If the server were built once at module level, the 20 concurrent greet calls in my test could have returned another caller's name — which is exactly what the test proves cannot happen.
+
+**Hard:** The deploy would not go live — the first attempt failed because the account's workers.dev subdomain was not registered, then the Worker's route came up disabled and the DNS records kept flapping while the subdomain changed. I got past it by registering the subdomain, re-running the deploy to enable the route, and waiting for the A records before retesting — after which all five live tests passed.
+
+**Next on my own:** Read book lesson 17.2 (How does the model pick the right tool?) before starting Step 02, so I understand why a tool's description decides which tool the model calls.
