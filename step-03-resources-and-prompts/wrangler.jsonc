@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker is deployed under this name: learn-mcp-step-03.<your-subdomain>.workers.dev
+  "name": "learn-mcp-step-03",
+  // Wrangler bundles src/index.ts with esbuild; TypeScript never emits files.
+  "main": "src/index.ts",
+  // Set to the day this step was created (in UTC — a local date ahead of UTC
+  // is rejected). From 2026-08-04 Node.js compatibility is on by default,
+  // so no compatibility_flags are needed.
+  "compatibility_date": "2026-12-06",
+  // The notes toolset stores its data HERE, not in the Worker's memory:
+  // Cloudflare runs many copies of the Worker, and every copy must see the
+  // same notes. The binding name is what the code reads: env.NOTES.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "903c82ead967407ea897f02c631c51ac"
+    }
+  ]
+}
