@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker is deployed under this name: learn-mcp-step-04.<your-subdomain>.workers.dev
+  "name": "learn-mcp-step-04",
+  // Wrangler bundles src/index.ts with esbuild; TypeScript never emits files.
+  "main": "src/index.ts",
+  // Set to the day this step was created (in UTC — a local date ahead of UTC
+  // is rejected). Created at 2026-12-06 21:54 UTC (local 2026-12-07, +05:00).
+  // From 2026-08-04 Node.js compatibility is on by default,
+  // so no compatibility_flags are needed.
+  "compatibility_date": "2026-12-06",
+  // Two specifiers, one module: some dependencies import Zod as `zod`,
+  // others as `zod/v4`, and bundling BOTH gives two copies of every Zod
+  // class — startup crash "ZodLazy is not a constructor". Point zod/v4 at
+  // the single `zod` copy so the bundle holds one set of classes.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // The notes toolset stores its data HERE, not in the Worker's memory:
+  // Cloudflare runs many copies of the Worker, and every copy must see the
+  // same notes. The binding name is what the code reads: env.NOTES.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "3583a1564fd14988b9a27a91b16e7407"
+    }
+  ],
+  // The auth database: Better Auth keeps users, sessions and organizations
+  // HERE, never in KV and never in the business data (that moves to Neon in
+  // step 5). The binding name is what the code reads: env.DB.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "69516b03-ac0b-4989-a80a-3f5a57db32f8"
+    }
+  ]
+}

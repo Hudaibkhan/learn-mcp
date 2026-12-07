@@ -1,0 +1,4 @@
+# Copy to .dev.vars and fill in real values. NEVER commit .dev.vars itself.
+# Generate a secret with: npx auth secret
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
