@@ -1,0 +1,30 @@
+// Shared tool plumbing: the refusal every tool starts with, and the
+// recoverable error shape every tool fails with.
+//
+// Kept in its own module because both server.ts (the auth/member tool) and
+// sales.ts (the Neon tools) need them — importing them from each other
+// would make the two modules circular.
+
+import type { RequestIdentity } from "./identity";
+
+// A recoverable tool error: the model sees WHAT went wrong and WHAT TO DO
+// next, instead of an exception that becomes an opaque "server error".
+export function toolError(text: string) {
+  return {
+    isError: true as const,
+    content: [{ type: "text" as const, text }],
+  };
+}
+
+// The verified caller of this request, or the refusal to return instead.
+// Every tool starts here — no principal, no work. The union return is what
+// lets TypeScript NARROW `who` to a real identity below: after the check,
+// no tool can accidentally fall through using an undefined caller.
+export function requireCaller(
+  identity: RequestIdentity | undefined,
+): RequestIdentity | ReturnType<typeof toolError> {
+  if (identity !== undefined) return identity;
+  return toolError(
+    "This call reached the tool without a verified user behind it, so it was refused. Connect the connector, sign in, and try again.",
+  );
+}

@@ -1,0 +1,96 @@
+import path from "node:path";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
+import { defineConfig } from "vitest/config";
+// Parses .dev.vars into process.env (real env vars win) so the test Worker
+// gets the TEST connection string, never the dev one.
+import "./test/dev-vars.ts";
+
+// The tests must talk to the disposable test database: the worker binding
+// DATABASE_URL is overridden here so no test can ever reach the dev branch,
+// even if .dev.vars also holds a real DATABASE_URL.
+const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+if (!testDatabaseUrl) {
+  throw new Error(
+    "TEST_DATABASE_URL is not set — add it to .dev.vars (see .dev.vars.example). " +
+      "Tests refuse to run against the dev or production database.",
+  );
+}
+
+// Run the tests inside the Workers runtime (workerd via Miniflare), not Node,
+// so they see the same environment the deployed Worker runs in.
+export default defineConfig({
+  plugins: [
+    cloudflareTest(async () => {
+      // Read the step's D1 migrations in Node (the test runtime cannot read
+      // files) and hand them to the test Worker through a test-only binding,
+      // so test/setup applies the SAME schema wrangler applies locally and
+      // remotely. Not in wrangler.jsonc — the deployed Worker never needs it.
+      const migrations = await readD1Migrations(
+        path.join(import.meta.dirname, "migrations"),
+      );
+      return {
+        // The step's Wrangler config supplies the compatibility date/runtime.
+        wrangler: { configPath: "./wrangler.jsonc" },
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            DATABASE_URL: testDatabaseUrl,
+          },
+        },
+      };
+    }),
+  ],
+  // pg (CommonJS) reaches for Node builtins by bare name — `require('net')`
+  // and friends. The test optimizer resolves this config's aliases, so
+  // mapping each bare builtin to its node: form does two jobs at once:
+  // the optimizer treats node: specs as external instead of trying to load
+  // them as files, and workerd resolves node:net / node:tls natively.
+  resolve: {
+    alias: Object.fromEntries(
+      [
+        "assert",
+        "crypto",
+        "dns",
+        "events",
+        "fs",
+        "net",
+        "path",
+        "stream",
+        "string_decoder",
+        "tls",
+        "util",
+        "zlib",
+      ].map((name) => [name, `node:${name}`]),
+    ),
+  },
+  test: {
+    include: ["test/**/*.test.ts"],
+    setupFiles: ["./test/setup.ts"],
+    // Once per run, before any worker: rebuild the Neon test schema from
+    // the committed migrations (see test/db/global-setup.ts).
+    globalSetup: ["./test/db/global-setup.ts"],
+    // pg is CommonJS with relative require()s that the test runtime's
+    // module resolution cannot follow (Cloudflare known issue: "Module
+    // resolution"). Pre-bundling it with Vite's optimizer fixes the import
+    // without changing any application code; the Node builtins it reaches
+    // for stay EXTERNAL (as node: specs) instead of being bundled — the
+    // optimizer cannot load them as files, and workerd provides them.
+    deps: {
+      optimizer: {
+        ssr: {
+          enabled: true,
+          include: ["pg"],
+          rolldownOptions: {
+            // One pattern for every Node builtin pg's tree reaches for,
+            // including subpaths like util/types. The resolve.alias above
+            // rewrites bare names to node: first; this accepts both forms,
+            // so the optimizer leaves them for the runtime to provide.
+            external: [
+              /^(node:)?(assert|buffer|crypto|dns|events|fs|net|path|stream|string_decoder|tls|util|zlib)(\/.*)?$/,
+            ],
+          },
+        },
+      },
+    },
+  },
+});

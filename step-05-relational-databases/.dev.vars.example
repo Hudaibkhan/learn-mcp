@@ -1,0 +1,15 @@
+﻿# Copy to .dev.vars and fill in real values. NEVER commit .dev.vars itself.
+# Generate a secret with: npx auth secret
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection string for the sales database (step 5).
+# Use the POOLED endpoint (â€¦-poolerâ€¦) from the Neon console, keep sslmode=require.
+# Never commit a real value: .dev.vars is git-ignored, this file is not.
+DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME?sslmode=require
+
+# A DISPOSABLE Neon branch used ONLY by `npm test` (the run drops and
+# rebuilds its schema). Point it at a throwaway branch, never at dev/prod.
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME_TEST?sslmode=require
+
+

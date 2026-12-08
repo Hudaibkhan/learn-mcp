@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker is deployed under this name: learn-mcp-step-05.<your-subdomain>.workers.dev
+  "name": "learn-mcp-step-05",
+  // Wrangler bundles src/index.ts with esbuild; TypeScript never emits files.
+  "main": "src/index.ts",
+  // Set to the day this step was created (in UTC — a local date ahead of UTC
+  // is rejected). Created at 2026-12-08 (UTC).
+  // From 2026-08-04 Node.js compatibility is on by default,
+  // so no compatibility_flags are needed.
+  "compatibility_date": "2026-12-08",
+  // Two specifiers, one module: some dependencies import Zod as `zod`,
+  // others as `zod/v4`, and bundling BOTH gives two copies of every Zod
+  // class — startup crash "ZodLazy is not a constructor". Point zod/v4 at
+  // the single `zod` copy so the bundle holds one set of classes.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // The auth database: Better Auth keeps users, sessions and organizations
+  // HERE, never in the business data (that lives in Neon in step 5). The
+  // binding name is what the code reads: env.DB.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "da2c2c3c-9283-4c8f-8a1f-4f7d5e0e2533"
+    }
+  ]
+}
