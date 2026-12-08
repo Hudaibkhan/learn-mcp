@@ -1,0 +1,40 @@
+﻿# Copy to .dev.vars and fill in real values. NEVER commit .dev.vars itself.
+# Generate a secret with: npx auth secret
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection string for the sales database (step 6).
+# LOCAL development uses the step-06-dev branch's POOLED endpoint
+# (host contains "-pooler"), keep sslmode=require.
+# In production the Worker reaches Neon through the Hyperdrive binding,
+# never through this variable (see src/db.ts).
+# Never commit a real value: .dev.vars is git-ignored, this file is not.
+DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME?sslmode=require
+
+# A DISPOSABLE Neon branch used ONLY by `npm test` (the run drops and
+# rebuilds its schema). Point it at a throwaway branch (step-06-test),
+# never at dev/prod.
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME_TEST?sslmode=require
+
+# The LOCAL development branch (step-06-dev). `npm run db:migrate -- --dev`
+# applies migrations there instead of to DATABASE_URL, so schema experiments
+# never touch the production branch. (Local `wrangler dev` does not read
+# this variable — it reaches the dev branch through the Hyperdrive local
+# connection string documented below.) Same rules as above: a real value
+# never goes into git.
+DEV_DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME_DEV?sslmode=require
+
+# The connector role's password (migration 0005 creates the role WITHOUT a
+# password; scripts/set-connector-password.ts sets it from this value).
+# Generate a random one, keep it here, never in git and never in a migration.
+CONNECTOR_PASSWORD=replace-with-a-long-random-password
+
+# Local development through the Hyperdrive binding: `wrangler dev` reads the
+# connection string from the shell environment variable
+#   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+# (docs: https://developers.cloudflare.com/hyperdrive/configuration/local-development/)
+# pointing at the step-06-dev branch. Set it in your shell, not in wrangler.jsonc:
+#   PowerShell: $env:CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://learn_mcp_connector:PASSWORD@DIRECT-HOST/neondb?sslmode=require"
+# Production never reads it: there, the deployed Hyperdrive config is used.
+
+
