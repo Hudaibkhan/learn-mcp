@@ -1,0 +1,87 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker is deployed under this name: learn-mcp-step-08.<your-subdomain>.workers.dev
+  "name": "learn-mcp-step-08",
+  // Wrangler bundles src/index.ts with esbuild; TypeScript never emits files.
+  "main": "src/index.ts",
+  // Set to the day this step was created (in UTC — a local date ahead of UTC
+  // is rejected). Created at 2026-12-09 (UTC); the local date was already
+  // 2026-12-10, and miniflare refuses a date newer than today's UTC.
+  // From 2026-08-04 Node.js compatibility is on by default,
+  // so no compatibility_flags are needed.
+  "compatibility_date": "2026-12-09",
+  // Which embedder the tools use (step 8): the deployed default is the
+  // real model, bge-m3 on Workers AI. The test config forces "test" (the
+  // deterministic embedder in src/embed.ts) through a binding override,
+  // and a local .dev.vars may set it too. NEVER mix the two in one
+  // database: a question embedded by one embedder and passages by another
+  // are two different coordinate systems, and every similarity number
+  // becomes meaningless (book lesson 19.14). An unset value means
+  // "workers-ai", so the deployed Worker never depends on this file.
+  "vars": {
+    "EMBEDDER": "workers-ai"
+  },
+  // Two specifiers, one module: some dependencies import Zod as `zod`,
+  // others as `zod/v4`, and bundling BOTH gives two copies of every Zod
+  // class — startup crash "ZodLazy is not a constructor". Point zod/v4 at
+  // the single `zod` copy so the bundle holds one set of classes.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // Per-company data that is small and read-mostly: company settings,
+  // cached under tenant-scoped keys (org:<orgId>:settings) so one
+  // company's entry can never be handed to another (step 7).
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "44ed2c22d37c4c388d9bf2daa46001dc"
+    }
+  ],
+  // The business database reaches Neon through Hyperdrive: a pool of
+  // connections kept warm at the edge, so thousands of short tool calls
+  // don't each open a new TCP+TLS session to Neon (book lesson 19.17).
+  // TWO configs, one per isolation tier (step 7):
+  //   HYPERDRIVE          the shared tier — the step-08 branch, where
+  //                       every company's rows sit under row-level
+  //                       security;
+  //   HYPERDRIVE_ENTERPRISE the dedicated tier — the step-08-enterprise
+  //                       branch, a whole database for one company.
+  // The tenant router (src/db.ts) picks between them from the verified
+  // tier; no tool ever sees the difference. Both configs' origins are
+  // DIRECT endpoints, because Hyperdrive does the pooling itself —
+  // putting Neon's pooler in front of it would pool twice. Both run as
+  // learn_mcp_connector (migration 0005), which has no BYPASSRLS, and
+  // both have query caching DISABLED: the cache keys on query text, but
+  // each transaction carries a different app.tenant_id, so a cached
+  // answer could be handed to another company (book lesson 19.10).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "192422fa94dc4fb688677890905de512"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "49b036c9ce5e409ebaf3e2a7c8df5f42"
+    }
+  ],
+  // The embeddings model (step 8): bge-m3 turns text into 1,024 numbers,
+  // which is what policy_passages.embedding and products.
+  // description_embedding store. Used by add_policy_document at request
+  // time; `npm run embed` calls the same model over the REST API from
+  // your computer instead, so a bulk load never needs the Worker.
+  "ai": {
+    "binding": "AI"
+  },
+  // The auth database: Better Auth keeps users, sessions and organizations
+  // HERE, never in the business data (that lives in Neon in step 5). The
+  // binding name is what the code reads: env.DB.
+  // This step gets its OWN D1 database, so earlier steps keep working
+  // while they are graded ("Copying a step" in AGENTS.md).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-08-auth",
+      "database_id": "7ef9604a-488e-4e0f-8a1c-46af542e3671"
+    }
+  ]
+}

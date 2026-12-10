@@ -14,6 +14,9 @@ coverage/
 .env
 .env.*
 !.env.example
+# Step 8: the Workers AI token file for `npm run embed` — the example is
+# committed with placeholders, the real .env.embed stays ignored above.
+!.env.embed.example
 
 # OS and editor clutter
 .DS_Store

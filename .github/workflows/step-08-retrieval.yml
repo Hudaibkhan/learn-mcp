@@ -1,0 +1,68 @@
+# step-08 retrieval gate — the README's promise that CI "fails if
+# either number drops" (found-in-top-three, correct abstentions).
+#
+# Path-filtered: it runs only when step-08 (or this workflow) changes,
+# so the other twenty-four steps' pushes stay untouched. It needs the
+# fork's two Neon TEST branches as repository secrets —
+# TEST_DATABASE_URL and TEST_ENTERPRISE_DATABASE_URL — which the same
+# values in .dev.vars point at locally (see .dev.vars.example).
+#
+# Both commands gate on evals/retrieval.json's floors for the "test"
+# embedder, so they cannot disagree: vitest runs the questions through
+# the tenant path inside the suite, and eval:retrieval prints the same
+# numbers as a readable report.
+
+name: step-08 retrieval
+
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node runs the .ts scripts directly (type stripping), so the
+      # version floor is "whatever the step's scripts require" — 24,
+      # matching what the step is built and tested on.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+
+      - run: npm ci
+
+      # Types first: a broken query builder must not reach a database.
+      - run: npm run typecheck
+
+      # Rebuilds both test databases from the migrations and seeds the
+      # policies with the deterministic test embedder (vitest global
+      # setup), then runs the question-set gate through the tenant path.
+      # No Cloudflare login, no model calls: remoteBindings is false and
+      # EMBEDDER=test, so this job costs nothing but Postgres.
+      - name: Retrieval floors (question set through the tenant path)
+        run: npx vitest run test/retrieval.test.ts
+        env:
+          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          TEST_ENTERPRISE_DATABASE_URL: ${{ secrets.TEST_ENTERPRISE_DATABASE_URL }}
+
+      # The headline report in the job log: found-in-top-three,
+      # abstentions, and meaning vs words vs hybrid on product codes —
+      # the same numbers the step's NOTES.md records.
+      - name: Retrieval report (npm run eval:retrieval)
+        run: npm run eval:retrieval -- --test --no-seed
+        env:
+          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          TEST_ENTERPRISE_DATABASE_URL: ${{ secrets.TEST_ENTERPRISE_DATABASE_URL }}

@@ -1,0 +1,101 @@
+{
+  "description": "The step 8 retrieval question set (book lesson 19.16): twelve policy questions — six per company, five the policies answer and one off-topic — plus three product-code questions for the search-by-words comparison. Expectations cite the document id and the 1-based line of the rule inside data/policies/<org>/<document>.md; change them together with the policy files. floors gate npm run eval:retrieval per embedder: null means not set yet (reported, never failed).",
+  "questions": [
+    {
+      "id": "demo-first-order-discount",
+      "org": "demo-stockroom",
+      "query": "What discount can a new customer get on their first order?",
+      "expect": { "document": "discounts", "line": 3 }
+    },
+    {
+      "id": "demo-unopened-return-window",
+      "org": "demo-stockroom",
+      "query": "How many days do customers have to return unopened items?",
+      "expect": { "document": "returns", "line": 3 }
+    },
+    {
+      "id": "demo-promo-combining",
+      "org": "demo-stockroom",
+      "query": "Can promotional codes be combined with other discounts?",
+      "expect": { "document": "discounts", "line": 7 }
+    },
+    {
+      "id": "demo-unpaid-invoice",
+      "org": "demo-stockroom",
+      "query": "What happens when an invoice goes unpaid after 30 days?",
+      "expect": { "document": "credit-terms", "line": 5 }
+    },
+    {
+      "id": "demo-return-shipping",
+      "org": "demo-stockroom",
+      "query": "Who pays for return shipping?",
+      "expect": { "document": "returns", "line": 8 }
+    },
+    {
+      "id": "demo-off-topic",
+      "org": "demo-stockroom",
+      "query": "What is the airspeed velocity of an unladen swallow?",
+      "expect": "abstain"
+    },
+    {
+      "id": "enterprise-first-order-discount",
+      "org": "enterprise-demo",
+      "query": "What discount can a new customer get on their first order?",
+      "expect": { "document": "discounts", "line": 3 }
+    },
+    {
+      "id": "enterprise-unopened-return-window",
+      "org": "enterprise-demo",
+      "query": "How many days do customers have to return unopened items?",
+      "expect": { "document": "returns", "line": 3 }
+    },
+    {
+      "id": "enterprise-new-account-credit",
+      "org": "enterprise-demo",
+      "query": "What credit limit does a new account start with?",
+      "expect": { "document": "credit-terms", "line": 6 }
+    },
+    {
+      "id": "enterprise-late-fee",
+      "org": "enterprise-demo",
+      "query": "What late fee applies to invoices unpaid after 45 days?",
+      "expect": { "document": "credit-terms", "line": 5 }
+    },
+    {
+      "id": "enterprise-purchase-order",
+      "org": "enterprise-demo",
+      "query": "Do orders above $5,000 need a purchase order before shipping?",
+      "expect": { "document": "credit-terms", "line": 4 }
+    },
+    {
+      "id": "enterprise-off-topic",
+      "org": "enterprise-demo",
+      "query": "Which planet in our solar system has the most moons?",
+      "expect": "abstain"
+    }
+  ],
+  "productCodeQuestions": [
+    {
+      "id": "code-a100",
+      "org": "demo-stockroom",
+      "query": "Which product is A-100?",
+      "expectSku": "A-100"
+    },
+    {
+      "id": "code-b201",
+      "org": "demo-stockroom",
+      "query": "Tell me about product B-201",
+      "expectSku": "B-201"
+    },
+    {
+      "id": "code-e500",
+      "org": "demo-stockroom",
+      "query": "Do we stock E-500?",
+      "expectSku": "E-500"
+    }
+  ],
+  "floors": {
+    "test": { "found": 10, "abstain": 2 },
+    "workers-ai": { "found": 10, "abstain": 2 }
+  }
+}
