@@ -1,0 +1,78 @@
+# Copy to .dev.vars and fill in real values. NEVER commit .dev.vars itself.
+# Generate a secret with: npx auth secret
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection string for the sales database (step 8).
+# LOCAL development uses the step-08-dev branch's POOLED endpoint
+# (host contains "-pooler"), keep sslmode=require.
+# In production the Worker reaches Neon through the Hyperdrive binding,
+# never through this variable (see src/db.ts).
+# Never commit a real value: .dev.vars is git-ignored, this file is not.
+DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME?sslmode=require
+
+# A DISPOSABLE Neon branch used ONLY by `npm test` (the run drops and
+# rebuilds its schema). Point it at a throwaway branch (step-08-test),
+# never at dev/prod.
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME_TEST?sslmode=require
+
+# The LOCAL development branch (step-08-dev). `npm run db:migrate -- --dev`
+# applies migrations there instead of to DATABASE_URL, so schema experiments
+# never touch the production branch. (Local `wrangler dev` does not read
+# this variable — it reaches the dev branch through the Hyperdrive local
+# connection string documented below.) Same rules as above: a real value
+# never goes into git.
+DEV_DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME_DEV?sslmode=require
+
+# The DEDICATED tier's databases (step 7, the tenant router):
+# ENTERPRISE_DATABASE_URL points at the enterprise branch (e.g.
+# step-08-enterprise). `npm run db:migrate:all` and
+# `npm run db:set-connector-password:all` run against DATABASE_URL AND this
+# one, so the second database is never one migration behind. The deployed
+# Worker never reads this variable: production reaches that branch through
+# the HYPERDRIVE_ENTERPRISE binding in wrangler.jsonc.
+ENTERPRISE_DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME_ENTERPRISE?sslmode=require
+
+# A DISPOSABLE branch for the DEDICATED tier, rebuilt by `npm test` on every
+# run exactly like TEST_DATABASE_URL (test/db/global-setup.ts migrates and
+# seeds BOTH test databases). Point it at a throwaway branch
+# (step-08-test-enterprise), never at dev/prod.
+TEST_ENTERPRISE_DATABASE_URL=postgresql://USER:PASSWORD@EP-HOST.neon.tech/DBNAME_TEST_ENTERPRISE?sslmode=require
+
+# The connector role's password (migration 0005 creates the role WITHOUT a
+# password; scripts/set-connector-password.ts sets it from this value).
+# Generate a random one, keep it here, never in git and never in a migration.
+CONNECTOR_PASSWORD=replace-with-a-long-random-password
+
+# Local development through the Hyperdrive binding: `wrangler dev` reads the
+# connection string from the shell environment variable
+#   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+# (docs: https://developers.cloudflare.com/hyperdrive/configuration/local-development/)
+# pointing at the step-08-dev branch. Set it in your shell, not in wrangler.jsonc:
+#   PowerShell: $env:CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://learn_mcp_connector:PASSWORD@DIRECT-HOST/neondb?sslmode=require"
+# A locally running server that also serves an enterprise company needs the
+# second binding's string the same way (the direct endpoint of the
+# enterprise branch, also as learn_mcp_connector):
+#   $env:CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE="postgresql://learn_mcp_connector:PASSWORD@DIRECT-HOST-ENTERPRISE/neondb?sslmode=require"
+# Production never reads either: there, the deployed Hyperdrive configs are used.
+
+# The DIRECT endpoints (no "-pooler") as learn_mcp_connector — the exact
+# connection strings the two Hyperdrive configurations are CREATED with
+# (step 8, prompt 1: `wrangler hyperdrive create ... --connection-string`
+# reads one of these from the shell, never from git). Hyperdrive pools by
+# itself, so the origin must be the direct address. Used once at creation
+# time; the Worker never reads these keys.
+HYPERDRIVE_SHARED_ORIGIN_URL=postgresql://learn_mcp_connector:PASSWORD@DIRECT-HOST/neondb?sslmode=require
+HYPERDRIVE_ENTERPRISE_ORIGIN_URL=postgresql://learn_mcp_connector:PASSWORD@DIRECT-HOST-ENTERPRISE/neondb?sslmode=require
+
+# Which embedder the tools use (step 8): "workers-ai" for the real model
+# (bge-m3 — the deployed default, set in wrangler.jsonc vars) or "test"
+# for the deterministic test embedder (src/embed.ts, no network, no
+# token). NEVER mix them in one database: a question embedded by one
+# embedder and passages by another are two different coordinate systems,
+# and every similarity number becomes meaningless (book lesson 19.14).
+# `npm test` always forces "test" through the test config, whatever this
+# says; `npm run embed` on a test database forces "test" too.
+EMBEDDER=workers-ai
+
+
