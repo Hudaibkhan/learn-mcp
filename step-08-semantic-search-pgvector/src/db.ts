@@ -64,10 +64,18 @@ function connectionString(binding: DatabaseBinding): string {
   const pooled = hyperdrive?.connectionString;
   if (pooled) return pooled;
   // Test-Worker fallbacks (a miniflare emulation that is not configured):
-  // the disposable test branch per tier, never dev or production.
-  if (binding === "HYPERDRIVE" && env.DATABASE_URL) return env.DATABASE_URL;
-  if (binding === "HYPERDRIVE_ENTERPRISE" && env.ENTERPRISE_DATABASE_URL) {
-    return env.ENTERPRISE_DATABASE_URL;
+  // the disposable test branch per tier, never dev or production. These two
+  // arrive as plain env vars from the test config, and `wrangler types` only
+  // puts them in the generated Env when it runs with a local .dev.vars —
+  // never in CI — so read them through a widened view that typechecks both
+  // ways.
+  const extra = env as Env & {
+    DATABASE_URL?: string;
+    ENTERPRISE_DATABASE_URL?: string;
+  };
+  if (binding === "HYPERDRIVE" && extra.DATABASE_URL) return extra.DATABASE_URL;
+  if (binding === "HYPERDRIVE_ENTERPRISE" && extra.ENTERPRISE_DATABASE_URL) {
+    return extra.ENTERPRISE_DATABASE_URL;
   }
   throw new Error(
     `No database connection is configured for ${binding}. Production needs that Hyperdrive binding; ` +

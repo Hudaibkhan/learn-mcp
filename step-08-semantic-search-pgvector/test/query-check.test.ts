@@ -44,7 +44,13 @@ type Row = Record<string, unknown>;
 // where it stopped holding fails loudly instead of making every
 // differential below pass vacuously.)
 async function runAsOwner(sql: string, params: unknown[]): Promise<Row[]> {
-  return withConnection(env.DATABASE_URL, async (client) => {
+  // The test Worker binds DATABASE_URL as a plain var; the generated Env
+  // only carries that key when `wrangler types` ran with a local .dev.vars
+  // — never in CI — so read it through a widened view that typechecks both
+  // ways.
+  const url = (env as Env & { DATABASE_URL?: string }).DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not bound in this test Worker");
+  return withConnection(url, async (client) => {
     const result = await client.query(sql, params);
     return result.rows as Row[];
   });

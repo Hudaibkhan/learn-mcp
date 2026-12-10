@@ -189,10 +189,14 @@ export function assertDimensions(vectors: readonly number[][], source: string): 
 // systems inside one database).
 export async function embed(env: Env, texts: readonly string[]): Promise<number[][]> {
   if (texts.length === 0) return [];
-  if (env.EMBEDDER === "test") return testEmbed(texts);
-  if (env.EMBEDDER !== "workers-ai") {
+  // Read the knob as a plain string first: `wrangler types` types it as the
+  // literal "workers-ai" from wrangler.jsonc when it runs without a local
+  // .dev.vars (CI), which would make the comparisons below look impossible.
+  const embedder: string = env.EMBEDDER;
+  if (embedder === "test") return testEmbed(texts);
+  if (embedder !== "workers-ai") {
     throw new Error(
-      `EMBEDDER must be "workers-ai" or "test", got ${JSON.stringify(env.EMBEDDER)} — ` +
+      `EMBEDDER must be "workers-ai" or "test", got ${JSON.stringify(embedder)} — ` +
         `refusing to guess which embedder produced the stored vectors.`,
     );
   }

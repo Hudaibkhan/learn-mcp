@@ -275,7 +275,12 @@ export function registerMemberTools(server: McpServer, identity: TenantContext |
 // base URL (BETTER_AUTH_URL: localhost under wrangler dev, the deployed
 // https URL in production) — never a hard-coded host.
 function invitationUrl(token: string): string {
-  const base = (env.BETTER_AUTH_URL || "").replace(/\/+$/, "");
+  // Read through a widened view: `wrangler types` only includes this
+  // .dev.vars key in the generated Env when it runs locally — never in CI.
+  const base = ((env as Env & { BETTER_AUTH_URL?: string }).BETTER_AUTH_URL || "").replace(
+    /\/+$/,
+    "",
+  );
   return `${base}/accept-invitation?token=${encodeURIComponent(token)}`;
 }
 

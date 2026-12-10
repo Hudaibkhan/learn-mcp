@@ -23,7 +23,8 @@
   the measurement that justified shipping the hybrid merge.
 - CI: `.github/workflows/step-08-retrieval.yml` runs the test-embedder eval
   and fails if either floor drops (needs the repo secrets
-  `TEST_DATABASE_URL` and `TEST_ENTERPRISE_DATABASE_URL`).
+  `TEST_DATABASE_URL`, `TEST_ENTERPRISE_DATABASE_URL` and
+  `CONNECTOR_PASSWORD`).
 
 ## Tests
 
