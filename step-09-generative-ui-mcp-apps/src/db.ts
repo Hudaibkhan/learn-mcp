@@ -30,7 +30,7 @@ import { env } from "cloudflare:workers";
 //      disposable test branches here (see vitest.config.ts).
 //      Locally, `npm run dev` uses the Hyperdrive binding's local
 //      connection string (an environment variable — never a password in
-//      wrangler.jsonc), which points at the step-08-dev branch.
+//      cloudflare.config.ts), which points at the step-09-dev branch.
 //
 // The connection string is a SECRET (`.dev.vars` locally, a Wrangler secret
 // in production) — never a plain var, never in git.
@@ -51,7 +51,7 @@ export type QueryResult<T> = { rows: T[]; rowCount: number };
 
 // The names of the two database bindings a company can be routed to —
 // exactly the values the tenants table's CHECK allows (migration
-// 0002_tenants) and the entries in wrangler.jsonc's "hyperdrive" list.
+// 0002_tenants) and the entries in cloudflare.config.ts's "hyperdrive" list.
 // One type, so a typo in routing code fails the typecheck instead of
 // opening the wrong database at runtime.
 export type DatabaseBinding = "HYPERDRIVE" | "HYPERDRIVE_ENTERPRISE";
@@ -65,7 +65,7 @@ function connectionString(binding: DatabaseBinding): string {
   if (pooled) return pooled;
   // Test-Worker fallbacks (a miniflare emulation that is not configured):
   // the disposable test branch per tier, never dev or production. These two
-  // arrive as plain env vars from the test config, and `wrangler types` only
+  // arrive as plain env vars from the test config, and `cf workers types` only
   // puts them in the generated Env when it runs with a local .dev.vars —
   // never in CI — so read them through a widened view that typechecks both
   // ways.

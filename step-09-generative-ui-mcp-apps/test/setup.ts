@@ -8,7 +8,7 @@ import { beforeAll } from "vitest";
 // the TEST_MIGRATIONS binding) to the same schema production runs against.
 //
 // TEST_MIGRATIONS is a test-only binding, so the generated Env types (from
-// wrangler.jsonc) do not know it — this is the one place that casts.
+// cloudflare.config.ts) do not know it — this is the one place that casts.
 const migrations = (env as unknown as { TEST_MIGRATIONS: D1Migration[] })
   .TEST_MIGRATIONS;
 

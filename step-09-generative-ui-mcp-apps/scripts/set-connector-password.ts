@@ -20,7 +20,7 @@
 // with SQL and rotate it afterwards if needed.
 //
 // Roles are branch-scoped in Neon, so run this once per branch that the
-// Worker or a test connects through: step-08 (production), step-08-dev
+// Worker or a test connects through: step-09 (production), step-09-dev
 // (local) and the two test branches — global-setup.ts re-runs the two
 // test flags before every test run, which is idempotent and means a brand
 // new test branch never needs a manual step.

@@ -45,7 +45,7 @@ type Row = Record<string, unknown>;
 // differential below pass vacuously.)
 async function runAsOwner(sql: string, params: unknown[]): Promise<Row[]> {
   // The test Worker binds DATABASE_URL as a plain var; the generated Env
-  // only carries that key when `wrangler types` ran with a local .dev.vars
+  // only carries that key when `cf workers types` ran with a local .dev.vars
   // — never in CI — so read it through a widened view that typechecks both
   // ways.
   const url = (env as Env & { DATABASE_URL?: string }).DATABASE_URL;

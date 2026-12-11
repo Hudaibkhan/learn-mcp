@@ -11,7 +11,7 @@
 //
 // Find your company id (Better Auth keeps it in D1; business data never
 // does — this is a one-off lookup, not something the tools read):
-//   npx wrangler d1 execute learn-mcp-step-08-auth --remote `
+//   npx cf d1 raw <step-09-auth-database-id> `
 //     --command "SELECT id, name FROM organization"
 
 import { Client } from "pg";

@@ -1,14 +1,16 @@
 {
-  "name": "learn-mcp-step-08",
+  "name": "learn-mcp-step-09",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Stockroom proof-of-concept: a minimal remote MCP server on Cloudflare Workers",
+  "description": "Stockroom sales widgets for Claude and ChatGPT",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "test": "vitest run",
-    "typecheck": "wrangler types && tsc",
+    "dev": "npm run build:widgets && cf dev",
+    "build": "npm run build:widgets && cf build",
+    "deploy": "npm run build:widgets && cf deploy",
+    "build:widgets": "node scripts/build-widgets.ts",
+    "test": "npm run build:widgets && vitest run",
+    "typecheck": "cf workers types && tsc && tsc -p widgets/tsconfig.json",
     "db:migrate": "node --env-file-if-exists=.dev.vars scripts/migrate.ts",
     "db:migrate:all": "node --env-file-if-exists=.dev.vars scripts/migrate.ts --all",
     "db:migrate:fresh": "node --env-file-if-exists=.dev.vars scripts/migrate.ts --fresh",
@@ -22,18 +24,26 @@
   "dependencies": {
     "@better-auth/cimd": "^1.7.29",
     "@better-auth/mcp": "^1.7.29",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/server": "2.4.0",
     "agents": "0.34.1",
     "better-auth": "^1.7.29",
     "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.3",
     "@cloudflare/vitest-plugin": "^1.10.4",
     "@types/node": "26.6.11",
     "@types/pg": "^8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "cf": "1.0.0",
     "typescript": "7.0.2",
-    "vitest": "4.1.12",
-    "wrangler": "^4.171.1"
+    "vite": "8.4.2",
+    "vitest": "4.1.12"
   }
 }

@@ -13,11 +13,8 @@
 // "Betaburg", GBP,2026-08 or 3 orders, exactly one thing went wrong, and
 // this file says which.
 //
-// The attacks, in the step's words: guessed order IDs, note/resource URIs
-// (this server has no resources or prompts since step 5 dropped the notes
-// example — see the resources/list test, which proves the surface is
-// empty), KV keys, a query with its WHERE clause removed, switching to a
-// company the user doesn't belong to, and access after removal.
+// The suite covers guessed order IDs, the shared UI templates, KV keys,
+// queries with no WHERE clause, company boundaries, and access after removal.
 //
 // Order matters inside this file: tests run in declaration order, so the
 // write test that changes alpha's order count is LAST.
@@ -173,6 +170,7 @@ async function rpc(
   method: string,
   who: TenantContext,
   id: number,
+  params: Record<string, unknown> = {},
 ): Promise<RpcResponse> {
   const request = new Request("http://127.0.0.1/mcp", {
     method: "POST",
@@ -181,7 +179,7 @@ async function rpc(
       "content-type": "application/json",
       accept: "application/json, text/event-stream",
     },
-    body: JSON.stringify({ jsonrpc: "2.0", id, method, params: {} }),
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
   });
   const response = await mcpHandler.fetch(
     request as unknown as Parameters<typeof mcpHandler.fetch>[0],
@@ -569,18 +567,25 @@ describe("identity: switching companies and losing access", () => {
 
 // ═══════════════════════════════════════════════════════════════════════════
 describe("resources and prompts", () => {
-  // This server exposes tools only: step 5 replaced the notes example and
-  // every note resource and prompt went with it (src/server.ts). The two
-  // methods below must therefore answer with NOTHING — an empty list or
-  // an unsupported-method error both mean there is no URI or prompt name
-  // anywhere in the protocol for a client to guess and aim at another
-  // company. (KV key isolation, tested above, covers the key space that
-  // DID survive.)
-  it("resources/list returns no resources to aim a URI at", async () => {
+  it("both companies see the same three UI templates", async () => {
     const response = await rpc("resources/list", ALPHA, 30);
-    expect(response.result?.resources ?? [], JSON.stringify(response)).toEqual([]);
+    const resources = response.result?.resources as Array<{ uri: string; mimeType: string }>;
+    expect(resources.map(({ uri }) => uri).sort()).toEqual([
+      "ui://stockroom/order-form.html",
+      "ui://stockroom/orders-table.html",
+      "ui://stockroom/sales-chart.html",
+    ]);
+    expect(resources.every(({ mimeType }) => mimeType === "text/html;profile=mcp-app")).toBe(true);
+    const otherCompany = await rpc("resources/list", BETA, 31);
+    expect(otherCompany.result?.resources).toEqual(resources);
+    for (const { uri } of resources) {
+      const alphaTemplate = await rpc("resources/read", ALPHA, 32, { uri });
+      const betaTemplate = await rpc("resources/read", BETA, 33, { uri });
+      expect(alphaTemplate.error).toBeUndefined();
+      expect(alphaTemplate.result).toBeDefined();
+      expect(betaTemplate.result).toEqual(alphaTemplate.result);
+    }
   });
-
   it("prompts/list returns no prompts to name", async () => {
     const response = await rpc("prompts/list", ALPHA, 31);
     expect(response.result?.prompts ?? [], JSON.stringify(response)).toEqual([]);

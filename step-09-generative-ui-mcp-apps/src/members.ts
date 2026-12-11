@@ -272,10 +272,10 @@ export function registerMemberTools(server: McpServer, identity: TenantContext |
 }
 
 // The link the admin passes along by hand, built from the server's own
-// base URL (BETTER_AUTH_URL: localhost under wrangler dev, the deployed
+// base URL (BETTER_AUTH_URL: localhost under cf dev, the deployed
 // https URL in production) — never a hard-coded host.
 function invitationUrl(token: string): string {
-  // Read through a widened view: `wrangler types` only includes this
+  // Read through a widened view: `cf workers types` only includes this
   // .dev.vars key in the generated Env when it runs locally — never in CI.
   const base = ((env as Env & { BETTER_AUTH_URL?: string }).BETTER_AUTH_URL || "").replace(
     /\/+$/,

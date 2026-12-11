@@ -13,6 +13,7 @@ import { registerCompanyTools } from "./settings";
 import { registerSalesTools } from "./sales";
 import { registerSearchTools } from "./search";
 import { requireAdmin, requireCaller, toolError } from "./toolkit";
+import { registerWidgets } from "./widgets";
 
 // Step 5 replaced the KV notes tools (steps 2-4) with sales data on Neon:
 // the NOTES binding and every note tool, resource and prompt are gone. What
@@ -28,7 +29,7 @@ export function createMcpServer(
   identity?: TenantContext,
 ): McpServer {
   const server = new McpServer({
-    name: "learn-mcp-step-08",
+    name: "learn-mcp-step-09",
     version: "0.1.0",
   });
 
@@ -41,6 +42,7 @@ export function createMcpServer(
   // and get_sales_summary (grouped totals) — pages and summaries sized for
   // a model's context, never whole tables. See orders.ts.
   registerOrderTools(server, identity);
+  registerWidgets(server, identity);
 
   // Search by meaning (step 8): search_sales_policy (cite or abstain)
   // and find_products — the question embedded, then one fixed

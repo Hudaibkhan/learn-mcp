@@ -5,8 +5,8 @@
     "moduleResolution": "bundler",
     "lib": ["esnext"],
     "types": [
-      "./worker-configuration.d.ts",
       "node",
+      "vite/client",
       // "cloudflare:test" (applyD1Migrations) for test/setup.ts
       "@cloudflare/vitest-plugin/types"
     ],
@@ -29,6 +29,9 @@
     "src/**/*.ts",
     "test/**/*.ts",
     "scripts/**/*.ts",
-    "better-auth.config.ts"
+    "better-auth.config.ts",
+    "cloudflare.config.ts",
+    "vite.config.ts",
+    ".cloudflare/types"
   ]
 }

@@ -16,7 +16,7 @@ if (!testDatabaseUrl) {
   );
 }
 
-// wrangler.jsonc declares TWO Hyperdrive bindings (that is what production
+// cloudflare.config.ts declares TWO Hyperdrive bindings (that is what production
 // uses), and the Cloudflare test plugin refuses to start without a local
 // connection string to emulate EACH of them. Point both emulations at the
 // disposable test branches, but as learn_mcp_connector — the role the
@@ -66,13 +66,13 @@ export default defineConfig({
       // Read the step's D1 migrations in Node (the test runtime cannot read
       // files) and hand them to the test Worker through a test-only binding,
       // so test/setup applies the SAME schema wrangler applies locally and
-      // remotely. Not in wrangler.jsonc — the deployed Worker never needs it.
+      // remotely. Not in cloudflare.config.ts — the deployed Worker never needs it.
       const migrations = await readD1Migrations(
         path.join(import.meta.dirname, "migrations"),
       );
       return {
-        // The step's Wrangler config supplies the compatibility date/runtime.
-        wrangler: { configPath: "./wrangler.jsonc" },
+        // Use the same typed Worker config as the production build.
+        config: true,
         // No remote bindings: tests never reach the network or a
         // Cloudflare login. The AI binding would be remote-only, so the
         // EMBEDDER override below keeps every test on the deterministic
@@ -94,22 +94,25 @@ export default defineConfig({
   // the optimizer treats node: specs as external instead of trying to load
   // them as files, and workerd resolves node:net / node:tls natively.
   resolve: {
-    alias: Object.fromEntries(
-      [
-        "assert",
-        "crypto",
-        "dns",
-        "events",
-        "fs",
-        "net",
-        "path",
-        "stream",
-        "string_decoder",
-        "tls",
-        "util",
-        "zlib",
-      ].map((name) => [name, `node:${name}`]),
-    ),
+    alias: {
+      "zod/v4": "zod",
+      ...Object.fromEntries(
+        [
+          "assert",
+          "crypto",
+          "dns",
+          "events",
+          "fs",
+          "net",
+          "path",
+          "stream",
+          "string_decoder",
+          "tls",
+          "util",
+          "zlib",
+        ].map((name) => [name, `node:${name}`]),
+      ),
+    },
   },
   test: {
     include: ["test/**/*.test.ts"],

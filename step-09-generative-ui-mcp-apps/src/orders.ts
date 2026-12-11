@@ -19,6 +19,8 @@ import { z } from "zod";
 import type { TenantContext } from "./identity";
 import { forTenant } from "./tenant";
 import { requireCaller, rowsToText, toolError } from "./toolkit";
+import { ordersPageSchema, salesSummarySchema } from "./widget-data";
+import { widgetUris } from "./widget-uris";
 
 // One ISO date, nothing else: a tight input schema is part of the prompt
 // the model reads, and it rejects junk before any SQL exists.
@@ -234,7 +236,8 @@ export function registerOrderTools(
     {
       title: "List orders",
       description:
-        "List THIS company's orders, newest first, one page at a time. Optional filters: from/to (YYYY-MM-DD, inclusive), customer_id, and sku (only orders containing that product). Returns up to 50 rows per page plus a nextCursor: call it again with the cursor to get the next page, and stop when nextCursor is null. Use when the user asks to see, page through, or browse orders — never return more than one page per call.",
+        "Show an interactive table of individual orders for this company, newest first. Use to browse orders or filter them by date, customer, or product. Returns one page and a nextCursor for the next page.",
+      _meta: { ui: { resourceUri: widgetUris.orders } },
       inputSchema: z.object({
         from: dateFilter.optional().describe("Earliest order date, inclusive."),
         to: dateFilter.optional().describe("Latest order date, inclusive."),
@@ -268,25 +271,7 @@ export function registerOrderTools(
           .optional()
           .describe("Opaque cursor from the previous page's nextCursor."),
       }),
-      outputSchema: z.object({
-        orders: z
-          .array(
-            z.object({
-              order_id: z.number().int(),
-              order_date: z.string().describe("YYYY-MM-DD."),
-              customer: z.string(),
-              items: z.number().int().describe("Order lines on this order."),
-              total: z.unknown().describe("Sum of quantity x unit_price."),
-            }),
-          )
-          .describe("One page of orders, newest first."),
-        count: z.number().int().describe("Rows in THIS page."),
-        nextCursor: z
-          .string()
-          .nullable()
-          .describe("Pass back as cursor for the next page; null when done."),
-        filters: z.string().describe("The filters actually applied."),
-      }),
+      outputSchema: ordersPageSchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -378,7 +363,8 @@ export function registerOrderTools(
     {
       title: "Get sales summary",
       description:
-        "Summarize THIS company's sales as grouped totals — pick one grouping: by month (revenue and order count per month), by product (top products by revenue, with units), or by customer (top customers by revenue, with order counts). Optional from/to (YYYY-MM-DD) restrict the window. Returns a small table (max 24 rows for months, 10 for products/customers) — use it for trends and rankings; use list_orders when the user wants individual orders.",
+        "Show a revenue chart for this company. Use for monthly sales trends or rankings of products or customers by revenue. Choose one grouping and use optional dates to narrow the period. For individual orders, use list_orders.",
+      _meta: { ui: { resourceUri: widgetUris.sales } },
       inputSchema: z.object({
         by: z
           .enum(["month", "product", "customer"])
@@ -386,14 +372,7 @@ export function registerOrderTools(
         from: dateFilter.optional().describe("Earliest order date, inclusive."),
         to: dateFilter.optional().describe("Latest order date, inclusive."),
       }),
-      outputSchema: z.object({
-        by: z.enum(["month", "product", "customer"]),
-        rows: z
-          .array(z.record(z.string(), z.unknown()))
-          .describe("Grouped totals, capped — column names as keys."),
-        count: z.number().int().describe("Rows returned."),
-        filters: z.string().describe("The date filters actually applied."),
-      }),
+      outputSchema: salesSummarySchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -462,7 +441,7 @@ export function registerOrderTools(
     {
       title: "Create order",
       description:
-        "Record a NEW order for THIS company: an order header plus one line per product, written together in a single transaction (all of it succeeds or none of it is saved). unit_price on each line is copied from the product's CURRENT list price — the historical price charged, which never changes afterwards. Use when the user asks to record, create or place an order. Validation failures name the field to fix; nothing is written when validation fails.",
+        "Save a new order for this company in one transaction, using current catalogue prices. Use when the user has provided the order details and asks to save it. If the user wants to enter details in a form, call open_order_form. Validation failures identify the field to fix.",
       inputSchema: z.object({
         order_date: dateFilter.describe("Date of the order, YYYY-MM-DD — today or earlier."),
         customer_id: z

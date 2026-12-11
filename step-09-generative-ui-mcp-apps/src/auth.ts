@@ -10,7 +10,7 @@ import { fetchCimdResource } from "./cimd-fetch";
 // (`aud`). `requireMcpAuth` rejects a token minted for any other resource.
 // It must be EXACTLY the URL clients connect to, /mcp included.
 export const MCP_RESOURCE =
-  "https://learn-mcp-step-08.hudaib.workers.dev/mcp";
+  "https://learn-mcp-step-09.hudaib.workers.dev/mcp";
 
 // Company slugs are derived from the user id, kept to a URL-safe alphabet.
 function personalSlug(userId: string): string {
